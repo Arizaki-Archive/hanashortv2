@@ -1,0 +1,23 @@
+{
+  "name": "hana-short",
+  "version": "1.0.0",
+  "description": "Compresseur d'images, vidéos et GIFs - Version Termux",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "multer": "^1.4.5-lts.1",
+    "mongodb": "^6.3.0",
+    "jimp": "^0.22.10",
+    "fluent-ffmpeg": "^2.1.2",
+    "express-fileupload": "^1.4.3",
+    "compression": "^1.7.4",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5",
+    "node-cron": "^3.0.3"
+  }
+}

@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hana Short - Compresseur Multimédia</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .header p {
+      font-size: 1.2em;
+      opacity: 0.9;
+    }
+
+    .storage-info {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .storage-bar {
+      height: 30px;
+      background: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+
+    .storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      flex: 1;
+      min-width: 150px;
+      padding: 15px 25px;
+      background: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #667eea;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .upload-zone {
+      border: 3px dashed #667eea;
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+
+    .upload-zone:hover {
+      background: #f8f9ff;
+      border-color: #764ba2;
+    }
+
+    .upload-zone.dragover {
+      background: #f0f4ff;
+      border-color: #764ba2;
+      transform: scale(1.02);
+    }
+
+    .form-group {
+      margin: 20px 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #e0e0e0;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .files-list {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .file-item {
+      background: #f8f9ff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .file-stats {
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .badge-success {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 0.9em;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-download {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-sm:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .progress {
+      display: none;
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      height: 30px;
+      background: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin: 15px 0;
+      display: none;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .result-box {
+      background: #f8f9ff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .result-box h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+    }
+
+    .stat-label {
+      font-size: 0.85em;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 1.3em;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2em;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+
+      .tab {
+        min-width: 100%;
+      }
+
+      .file-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .file-actions {
+        width: 100%;
+      }
+
+      .btn-sm {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎨 Hana Short</h1>
+      <p>Compresseur multimédia gratuit et rapide</p>
+    </div>
+
+    <div class="storage-info">
+      <h3>💾 Stockage utilisé</h3>
+      <div class="storage-bar">
+        <div class="storage-fill" style="width: <%= (storageUsed / maxStorage * 100).toFixed(1) %>%">
+          <%= (storageUsed / 1024 / 1024).toFixed(2) %> MB / <%= (maxStorage / 1024 / 1024).toFixed(0) %> MB
+        </div>
+      </div>
+      <p style="color: #666; margin-top: 10px;">
+        ⚠️ Vidéos > 1GB : conservées 2h maximum | Autres fichiers : jusqu'à 30 jours
+      </p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('image')">🖼️ Images</button>
+      <button class="tab" onclick="switchTab('video')">🎥 Vidéos</button>
+      <button class="tab" onclick="switchTab('gif')">✨ GIFs</button>
+    </div>
+
+    <!-- Image Compression -->
+    <div id="image-tab" class="tab-content active">
+      <h2>Compresser une image</h2>
+      <form id="image-form" onsubmit="compressImage(event)">
+        <div class="upload-zone" id="image-drop" onclick="document.getElementById('image-input').click()">
+          <p style="font-size: 3em; margin-bottom: 10px;">📷</p>
+          <p style="font-size: 1.2em; color: #667eea;">Cliquez ou glissez une image ici</p>
+          <p style="color: #999; margin-top: 10px;">JPG, PNG, WEBP</p>
+        </div>
+        <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(this)">
+        
+        <div class="form-group">
+          <label>Qualité: <span id="image-quality-val">80</span>%</label>
+          <input type="range" id="image-quality" min="1" max="100" value="80" oninput="updateQualityValue('image')">
+        </div>
+
+        <div class="form-group">
+          <label>Durée de conservation (jours)</label>
+          <input type="number" id="image-retention" min="1" max="30" value="7">
+        </div>
+
+        <div class="alert alert-error" id="image-error"></div>
+        <div class="progress" id="image-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="image-progress-fill">0%</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="image-btn">Compresser l'image</button>
+      </form>
+
+      <div class="result-box" id="image-result">
+        <h3>✅ Compression réussie !</h3>
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-label">Taille originale</div>
+            <div class="stat-value" id="image-original-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Taille compressée</div>
+            <div class="stat-value" id="image-compressed-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Économie</div>
+            <div class="stat-value" id="image-savings">-</div>
+          </div>
+        </div>
+        <button class="btn" onclick="downloadFile('image')">📥 Télécharger</button>
+      </div>
+    </div>
+
+    <!-- Video Compression -->
+    <div id="video-tab" class="tab-content">
+      <h2>Compresser une vidéo</h2>
+      <form id="video-form" onsubmit="compressVideo(event)">
+        <div class="upload-zone" id="video-drop" onclick="document.getElementById('video-input').click()">
+          <p style="font-size: 3em; margin-bottom: 10px;">🎬</p>
+          <p style="font-size: 1.2em; color: #667eea;">Cliquez ou glissez une vidéo ici</p>
+          <p style="color: #999; margin-top: 10px;">MP4, AVI, MOV, MKV (max 3GB)</p>
+        </div>
+        <input type="file" id="video-input" accept="video/*" style="display: none;" onchange="handleVideoSelect(this)">
+        
+        <div class="form-group">
+          <label>Qualité de compression</label>
+          <select id="video-quality">
+            <option value="low">Basse (fichier léger)</option>
+            <option value="medium" selected>Moyenne (équilibré)</option>
+            <option value="high">Haute (meilleure qualité)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Durée de conservation (jours)</label>
+          <input type="number" id="video-retention" min="1" max="30" value="7">
+          <p style="color: #999; font-size: 0.9em; margin-top: 5px;">
+            ⚠️ Les vidéos > 1GB seront conservées 2h maximum
+          </p>
+        </div>
+
+        <div class="alert alert-error" id="video-error"></div>
+        <div class="progress" id="video-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="video-progress-fill">0%</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="video-btn">Compresser la vidéo</button>
+      </form>
+
+      <div class="result-box" id="video-result">
+        <h3>✅ Compression réussie !</h3>
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-label">Taille originale</div>
+            <div class="stat-value" id="video-original-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Taille compressée</div>
+            <div class="stat-value" id="video-compressed-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Économie</div>
+            <div class="stat-value" id="video-savings">-</div>
+          </div>
+        </div>
+        <p style="text-align: center; color: #666; margin: 15px 0;" id="video-expires">-</p>
+        <button class="btn" onclick="downloadFile('video')">📥 Télécharger</button>
+      </div>
+    </div>
+
+    <!-- GIF Compression -->
+    <div id="gif-tab" class="tab-content">
+      <h2>Compresser un GIF</h2>
+      <form id="gif-form" onsubmit="compressGif(event)">
+        <div class="upload-zone" id="gif-drop" onclick="document.getElementById('gif-input').click()">
+          <p style="font-size: 3em; margin-bottom: 10px;">✨</p>
+          <p style="font-size: 1.2em; color: #667eea;">Cliquez ou glissez un GIF ici</p>
+          <p style="color: #999; margin-top: 10px;">GIF animé</p>
+        </div>
+        <input type="file" id="gif-input" accept="image/gif" style="display: none;" onchange="handleGifSelect(this)">
+        
+        <div class="form-group">
+          <label>Qualité: <span id="gif-quality-val">80</span>%</label>
+          <input type="range" id="gif-quality" min="1" max="100" value="80" oninput="updateQualityValue('gif')">
+        </div>
+
+        <div class="form-group">
+          <label>Durée de conservation (jours)</label>
+          <input type="number" id="gif-retention" min="1" max="30" value="7">
+        </div>
+
+        <div class="alert alert-error" id="gif-error"></div>
+        <div class="progress" id="gif-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="gif-progress-fill">0%</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="gif-btn">Compresser le GIF</button>
+      </form>
+
+      <div class="result-box" id="gif-result">
+        <h3>✅ Compression réussie !</h3>
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-label">Taille originale</div>
+            <div class="stat-value" id="gif-original-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Taille compressée</div>
+            <div class="stat-value" id="gif-compressed-size">-</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Économie</div>
+            <div class="stat-value" id="gif-savings">-</div>
+          </div>
+        </div>
+        <button class="btn" onclick="downloadFile('gif')">📥 Télécharger</button>
+      </div>
+    </div>
+
+    <!-- Files List -->
+    <% if (files.length > 0) { %>
+    <div class="files-list">
+      <h2>📁 Mes fichiers compressés</h2>
+      <% files.forEach(file => { %>
+        <div class="file-item">
+          <div class="file-info">
+            <div class="file-name">
+              <%= file.originalName %>
+              <span class="badge badge-success">-<%= file.savings %>%</span>
+            </div>
+            <div class="file-stats">
+              <%= (file.originalSize / 1024 / 1024).toFixed(2) %> MB → 
+              <%= (file.compressedSize / 1024 / 1024).toFixed(2) %> MB
+              <% if (file.isLargeVideo) { %>
+                <span style="color: #dc3545; font-weight: 600;">⚠️ Expire dans 2h</span>
+              <% } else { %>
+                | Expire: <%= new Date(file.expiresAt).toLocaleDateString('fr-FR') %>
+              <% } %>
+            </div>
+          </div>
+          <div class="file-actions">
+            <a href="/download/<%= file._id %>" class="btn-sm btn-download">📥 Télécharger</a>
+            <button onclick="deleteFile('<%= file._id %>')" class="btn-sm btn-delete">🗑️ Supprimer</button>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+    <% } %>
+  </div>
+
+  <script>
+    let currentDownloadUrl = {};
+
+    // Switch tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(`${tab}-tab`).classList.add('active');
+    }
+
+    // Update quality value
+    function updateQualityValue(type) {
+      const value = document.getElementById(`${type}-quality`).value;
+      document.getElementById(`${type}-quality-val`).textContent = value;
+    }
+
+    // Format file size
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    // Drag and drop handlers
+    ['image', 'video', 'gif'].forEach(type => {
+      const dropZone = document.getElementById(`${type}-drop`);
+      
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          document.getElementById(`${type}-input`).files = files;
+          if (type === 'image') handleImageSelect(document.getElementById('image-input'));
+          if (type === 'video') handleVideoSelect(document.getElementById('video-input'));
+          if (type === 'gif') handleGifSelect(document.getElementById('gif-input'));
+        }
+      }, false);
+    });
+
+    // Handle file selection
+    function handleImageSelect(input) {
+      if (input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        document.querySelector('#image-drop p:nth-child(2)').textContent = `Fichier: ${fileName}`;
+      }
+    }
+
+    function handleVideoSelect(input) {
+      if (input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        const fileSize = input.files[0].size;
+        document.querySelector('#video-drop p:nth-child(2)').textContent = `Fichier: ${fileName} (${formatFileSize(fileSize)})`;
+      }
+    }
+
+    function handleGifSelect(input) {
+      if (input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        document.querySelector('#gif-drop p:nth-child(2)').textContent = `Fichier: ${fileName}`;
+      }
+    }
+
+    // Show error
+    function showError(type, message) {
+      const errorEl = document.getElementById(`${type}-error`);
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+      setTimeout(() => errorEl.style.display = 'none', 5000);
+    }
+
+    // Show progress
+    function showProgress(type, show) {
+      document.getElementById(`${type}-progress`).style.display = show ? 'block' : 'none';
+      if (!show) {
+        document.getElementById(`${type}-progress-fill`).style.width = '0%';
+        document.getElementById(`${type}-progress-fill`).textContent = '0%';
+      }
+    }
+
+    // Update progress
+    function updateProgress(type, percent) {
+      const fill = document.getElementById(`${type}-progress-fill`);
+      fill.style.width = percent + '%';
+      fill.textContent = percent + '%';
+    }
+
+    // Compress image
+    async function compressImage(e) {
+      e.preventDefault();
+      
+      const fileInput = document.getElementById('image-input');
+      const quality = document.getElementById('image-quality').value;
+      const retention = document.getElementById('image-retention').value;
+      
+      if (!fileInput.files || !fileInput.files[0]) {
+        showError('image', 'Veuillez sélectionner une image');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('image', fileInput.files[0]);
+      formData.append('quality', quality);
+      formData.append('retention', retention);
+
+      document.getElementById('image-btn').disabled = true;
+      showProgress('image', true);
+      document.getElementById('image-result').style.display = 'none';
+
+      try {
+        updateProgress('image', 50);
+        
+        const response = await fetch('/compress/image', {
+          method: 'POST',
+          body: formData
+        });
+
+        updateProgress('image', 100);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Erreur lors de la compression');
+        }
+
+        // Show results
+        document.getElementById('image-original-size').textContent = formatFileSize(data.originalSize);
+        document.getElementById('image-compressed-size').textContent = formatFileSize(data.compressedSize);
+        document.getElementById('image-savings').textContent = data.savings + '%';
+        document.getElementById('image-result').style.display = 'block';
+        currentDownloadUrl.image = data.downloadUrl;
+
+        // Reset form
+        fileInput.value = '';
+        document.querySelector('#image-drop p:nth-child(2)').textContent = 'Cliquez ou glissez une image ici';
+        
+        // Reload page after 3 seconds to update file list
+        setTimeout(() => location.reload(), 3000);
+
+      } catch (error) {
+        showError('image', error.message);
+      } finally {
+        document.getElementById('image-btn').disabled = false;
+        setTimeout(() => showProgress('image', false), 1000);
+      }
+    }
+
+    // Compress video
+    async function compressVideo(e) {
+      e.preventDefault();
+      
+      const fileInput = document.getElementById('video-input');
+      const quality = document.getElementById('video-quality').value;
+      const retention = document.getElementById('video-retention').value;
+      
+      if (!fileInput.files || !fileInput.files[0]) {
+        showError('video', 'Veuillez sélectionner une vidéo');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('video', fileInput.files[0]);
+      formData.append('quality', quality);
+      formData.append('retention', retention);
+
+      document.getElementById('video-btn').disabled = true;
+      showProgress('video', true);
+      document.getElementById('video-result').style.display = 'none';
+
+      try {
+        updateProgress('video', 30);
+        
+        const response = await fetch('/compress/video', {
+          method: 'POST',
+          body: formData
+        });
+
+        updateProgress('video', 100);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Erreur lors de la compression');
+        }
+
+        // Show results
+        document.getElementById('video-original-size').textContent = formatFileSize(data.originalSize);
+        document.getElementById('video-compressed-size').textContent = formatFileSize(data.compressedSize);
+        document.getElementById('video-savings').textContent = data.savings + '%';
+        document.getElementById('video-expires').textContent = `Expire dans: ${data.expiresIn}`;
+        document.getElementById('video-result').style.display = 'block';
+        currentDownloadUrl.video = data.downloadUrl;
+
+        // Reset form
+        fileInput.value = '';
+        document.querySelector('#video-drop p:nth-child(2)').textContent = 'Cliquez ou glissez une vidéo ici';
+        
+        setTimeout(() => location.reload(), 3000);
+
+      } catch (error) {
+        showError('video', error.message);
+      } finally {
+        document.getElementById('video-btn').disabled = false;
+        setTimeout(() => showProgress('video', false), 1000);
+      }
+    }
+
+    // Compress GIF
+    async function compressGif(e) {
+      e.preventDefault();
+      
+      const fileInput = document.getElementById('gif-input');
+      const quality = document.getElementById('gif-quality').value;
+      const retention = document.getElementById('gif-retention').value;
+      
+      if (!fileInput.files || !fileInput.files[0]) {
+        showError('gif', 'Veuillez sélectionner un GIF');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('gif', fileInput.files[0]);
+      formData.append('quality', quality);
+      formData.append('retention', retention);
+
+      document.getElementById('gif-btn').disabled = true;
+      showProgress('gif', true);
+      document.getElementById('gif-result').style.display = 'none';
+
+      try {
+        updateProgress('gif', 50);
+        
+        const response = await fetch('/compress/gif', {
+          method: 'POST',
+          body: formData
+        });
+
+        updateProgress('gif', 100);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Erreur lors de la compression');
+        }
+
+        // Show results
+        document.getElementById('gif-original-size').textContent = formatFileSize(data.originalSize);
+        document.getElementById('gif-compressed-size').textContent = formatFileSize(data.compressedSize);
+        document.getElementById('gif-savings').textContent = data.savings + '%';
+        document.getElementById('gif-result').style.display = 'block';
+        currentDownloadUrl.gif = data.downloadUrl;
+
+        // Reset form
+        fileInput.value = '';
+        document.querySelector('#gif-drop p:nth-child(2)').textContent = 'Cliquez ou glissez un GIF ici';
+        
+        setTimeout(() => location.reload(), 3000);
+
+      } catch (error) {
+        showError('gif', error.message);
+      } finally {
+        document.getElementById('gif-btn').disabled = false;
+        setTimeout(() => showProgress('gif', false), 1000);
+      }
+    }
+
+    // Download file
+    function downloadFile(type) {
+      if (currentDownloadUrl[type]) {
+        window.location.href = currentDownloadUrl[type];
+      }
+    }
+
+    // Delete file
+    async function deleteFile(fileId) {
+      if (!confirm('Voulez-vous vraiment supprimer ce fichier ?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/file/${fileId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert('Erreur lors de la suppression');
+        }
+      } catch (error) {
+        alert('Erreur: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>
